@@ -40,7 +40,7 @@ button{font:inherit; color:inherit}
 
 /* minmax(0,1fr): sin esto la columna crece hasta el texto más largo y en
    móvil toda la página se desborda hacia la derecha. */
-.app{display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 0.25rem 1fr 0.75rem; min-height:100vh}
+.app{display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 0.25rem 1fr 1rem; min-height:100vh}
 
 /* ---------- Franja institucional ---------- */
 .cab{background:var(--primario-base); color:var(--blanco-base); min-height:6.75rem;
@@ -60,7 +60,7 @@ button{font:inherit; color:inherit}
   transition:background var(--duration-base) var(--ease-standard)}
 .btn-borde:hover{background:rgba(255,255,255,.12)}
 .filete{background:var(--accent-base)}
-.barra-pie{background:var(--primario-darken-2); display:flex; align-items:center; justify-content:flex-end; padding:0 1rem; font:700 10px/1 var(--font-sans); color:var(--blanco-base)}
+.barra-pie{background:var(--primario-darken-2); display:flex; align-items:center; justify-content:flex-end; padding:0 1rem; overflow:hidden; font:700 11px/1 var(--font-sans); color:var(--blanco-base)}
 
 /* ---------- Menú de páginas ---------- */
 .cuerpo{display:flex; min-height:0}
@@ -551,6 +551,23 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
   .informe .contenido{width:auto; padding:0}
   .tip,dialog{display:none !important}
 }
+/* ---------- Control de cambios ---------- */
+.ver-cambios{border:0; background:none; margin:0; padding:0 0.5rem; font:inherit; color:inherit; cursor:pointer}
+.ver-cambios:hover{text-decoration:underline}
+.ver-cambios:focus-visible{outline:2px solid currentColor; outline-offset:-2px}
+.barra-pie .ver-cambios{align-self:stretch; margin-right:-0.5rem}
+#cambios{border:0; border-radius:8px; padding:0; width:calc(100% - 2rem); max-width:44rem; max-height:none; overflow:hidden; background:var(--blanco-base,var(--bg-card,#fff)); color:inherit; box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#cambios::backdrop{background:rgba(0,0,0,.35)}
+.cambios-cab{display:flex; align-items:center; justify-content:space-between; padding:1.25rem 1.5rem; border-bottom:1px solid var(--gris-10,var(--border,#e6e6e6))}
+.cambios-cab h2{margin:0; font-size:1.1875rem; font-weight:500}
+.cambios-cab button{border:0; background:none; color:inherit; width:2.25rem; height:2.25rem; border-radius:4px; display:grid; place-items:center; cursor:pointer}
+.cambios-cab button:hover{background:var(--gris-5,var(--border,#f2f2f2))}
+.cambios-caja{max-height:70vh; overflow:auto; padding:0 1.5rem 1.5rem}
+.cambios-caja table{border-collapse:collapse; width:100%; font-size:0.9375rem}
+.cambios-caja th{position:sticky; top:0; background:var(--blanco-base,var(--bg-card,#fff)); text-align:left; font-weight:700; padding:1rem 1rem 0.5rem 0; border-bottom:1px solid var(--gris-30,var(--border,#b3b3b3))}
+.cambios-caja td{vertical-align:top; padding:0.625rem 1rem 0.625rem 0; border-bottom:1px solid var(--gris-10,var(--border,#e6e6e6))}
+.cambios-caja td:nth-child(-n+2){white-space:nowrap; font-variant-numeric:tabular-nums}
+@media print{#cambios{display:none}}
 </style>
 </head>
 <body>
@@ -745,8 +762,26 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
       </section>
     </main>
   </div>
-  <div class="barra-pie"><span title="Versión del panel">v0</span></div>
+  <div class="barra-pie"><button type="button" class="ver-cambios" aria-label="Versión v0: ver control de cambios" title="Ver control de cambios" aria-haspopup="dialog" onclick="document.getElementById('cambios').showModal()">v0</button></div>
 </div>
+
+<!-- Control de cambios: una fila por cambio visible, la más nueva arriba (las
+     cargas de datos no se anotan). Al subir de versión, cambiar también el
+     botón .ver-cambios. -->
+<dialog id="cambios" aria-labelledby="cambios-tit">
+  <div class="cambios-cab"><h2 id="cambios-tit">Control de cambios</h2>
+    <button type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+  <div class="cambios-caja" tabindex="0" role="region" aria-labelledby="cambios-tit"><table>
+    <thead><tr><th scope="col">Versión</th><th scope="col">Fecha</th><th scope="col">Cambio</th></tr></thead>
+    <tbody>
+      <tr><td>v0</td><td>14-12-2026</td><td>Control de cambios: se abre al presionar la versión.</td></tr>
+      <tr><td>v0</td><td>03-11-2026</td><td>Enlace al Portal de Visualizaciones en el menú.</td></tr>
+      <tr><td>v0</td><td>22-10-2026</td><td>Se agrega la página Gestión del stock: tiempo sin movimiento y plazo de la actividad actual. El resumen suma la tasa de resolución y cómo cambió el stock.</td></tr>
+      <tr><td>v0</td><td>14-09-2026</td><td>Desglose por región, grupo y trámite.</td></tr>
+      <tr><td>v0</td><td>11-09-2026</td><td>Primera publicación del panel.</td></tr>
+    </tbody>
+  </table></div>
+</dialog>
 
 <dialog id="glosario" aria-labelledby="glo-tit">
   <div class="dlg-cab"><h2 id="glo-tit">Glosario de indicadores</h2>
