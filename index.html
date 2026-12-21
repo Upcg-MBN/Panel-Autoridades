@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  // Plantilla de paneles (21-12-2026): modo y tema, antes de pintar.
+  //  - embebido (dentro del iframe del portal): sin franja ni menú lateral, páginas como pestañas.
+  //    El tema lo fija el portal (?tema=light|dark al crear el iframe, o postMessage {tipo:'tema'});
+  //    si no lo fija, el del equipo.
+  //  - aparte: franja y menú; el tema es el elegido con el botón (localStorage 'modo-oscuro') o el del equipo.
+  //  ?modo=embebido|aparte fuerza el modo, para probar.
+  (function () {
+    var d = document.documentElement, q = new URLSearchParams(location.search), t = null;
+    var emb = q.get('modo') ? q.get('modo') === 'embebido' : window.self !== window.top;
+    d.setAttribute('data-modo', emb ? 'embebido' : 'aparte');
+    try { t = emb ? q.get('tema') : { '1': 'dark', '0': 'light' }[localStorage.getItem('modo-oscuro')]; } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (t === 'dark') d.classList.add('modo-oscuro');
+  })();
+</script>
 <title>Carga de trabajo de expedientes en sistemas · Ministerio de Bienes Nacionales</title>
 <link rel="stylesheet" href="ds/styles.css">
 <link rel="stylesheet" href="ds/dataviz-tokens.css">
@@ -26,7 +42,7 @@ html{font-size:16px}
 @media (min-width:1024px){html{font-size:clamp(12px, min(6px + .42vw, 4.5px + 1vh), 14px)}}
 body{margin:0; background:var(--gris-5); color:var(--negro-text); font-family:var(--font-sans); font-size:1rem; line-height:1.4}
 :focus-visible{outline:none; box-shadow:var(--focus-ring)}
-::selection{background:var(--primario-base); color:var(--blanco-base)}
+::selection{background:var(--primario-base); color:var(--blanco-base-2)}
 *{scrollbar-width:thin; scrollbar-color:var(--gris-20) transparent}
 ::-webkit-scrollbar{width:0.625rem; height:0.625rem}
 ::-webkit-scrollbar-thumb{background:var(--gris-20); border-radius:var(--radius-pill)}
@@ -43,7 +59,7 @@ button{font:inherit; color:inherit}
 .app{display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 0.25rem 1fr 1rem; min-height:100vh}
 
 /* ---------- Franja institucional ---------- */
-.cab{background:var(--primario-base); color:var(--blanco-base); min-height:6.75rem;
+.cab{background:var(--primario-base); color:var(--blanco-base-2); min-height:6.75rem;
   display:flex; align-items:center; gap:2rem; padding:0 3rem}
 /* Solo alto: fijar alto y ancho deforma el isologo (Manual de Normas Gráficas). */
 .cab img{height:4.25rem; display:block}
@@ -56,11 +72,11 @@ button{font:inherit; color:inherit}
 .cab-der{margin-left:auto; display:flex; align-items:center; gap:1.5rem}
 .sello{display:flex; align-items:center; gap:0.5rem; font-size:0.9375rem; color:rgba(255,255,255,.9); white-space:nowrap}
 .btn-borde{display:flex; align-items:center; gap:0.5rem; padding:0.625rem 1rem; border:1px solid rgba(255,255,255,.55);
-  border-radius:var(--radius-s); background:transparent; color:var(--blanco-base); font-size:0.9375rem; cursor:pointer;
+  border-radius:var(--radius-s); background:transparent; color:var(--blanco-base-2); font-size:0.9375rem; cursor:pointer;
   transition:background var(--duration-base) var(--ease-standard)}
 .btn-borde:hover{background:rgba(255,255,255,.12)}
 .filete{background:var(--accent-base)}
-.barra-pie{background:var(--primario-darken-2); display:flex; align-items:center; justify-content:flex-end; padding:0 1rem; overflow:hidden; font:700 11px/1 var(--font-sans); color:var(--blanco-base)}
+.barra-pie{background:var(--primario-darken-2); display:flex; align-items:center; justify-content:flex-end; padding:0 1rem; overflow:hidden; font:700 11px/1 var(--font-sans); color:var(--blanco-base-2)}
 
 /* ---------- Menú de páginas ---------- */
 .cuerpo{display:flex; min-height:0}
@@ -221,7 +237,7 @@ div.barra-fila:hover{background:none}
 .calor thead th{vertical-align:bottom; text-align:center}
 .calor tbody th{text-align:right; width:7.5rem}
 .calor td{height:2.5rem; text-align:center; border-radius:var(--radius-s); font-variant-numeric:tabular-nums; font-weight:500}
-.calor td.oscuro{color:var(--blanco-base)}
+.calor td.oscuro{color:var(--blanco-base-2)}
 .calor td.cero{color:var(--gris-40); font-weight:400}
 .calor .eje{font-size:max(11px,0.75rem); font-weight:500; letter-spacing:.04em; color:var(--gris-60); padding-bottom:0}
 .calor .eje--filas{text-align:right; white-space:nowrap}
@@ -267,7 +283,7 @@ div.barra-fila:hover{background:none}
 .seg button{padding:0.5rem 0.875rem; border:0; background:var(--blanco-base); font-size:0.875rem; cursor:pointer}
 .seg button + button{border-left:1px solid var(--gris-20)}
 .seg button:hover{background:var(--gris-5)}
-.seg button[aria-pressed="true"]{background:var(--primario-darken-1); color:var(--blanco-base)}
+.seg button[aria-pressed="true"]{background:var(--primario-darken-1); color:var(--blanco-base-2)}
 .mapa-caja{position:relative; flex:1; min-height:26.25rem}
 .mapa-caja > svg{position:absolute; inset:0; width:100%; height:100%; display:block}
 .reg{stroke:var(--blanco-base); stroke-width:1; vector-effect:non-scaling-stroke; cursor:pointer; outline:none}
@@ -288,7 +304,7 @@ div.barra-fila:hover{background:none}
 .tabla summary:hover{color:var(--primario-darken-2)}
 .tabla-caja{max-height:17.5rem; overflow:auto; margin-top:0.5rem}
 .tabla table{border-collapse:collapse; width:100%; font-size:max(12px,0.8125rem); background:var(--blanco-base)}
-.tabla thead th{position:sticky; top:0; background:var(--primario-darken-1); color:var(--blanco-base); text-align:right; padding:0.5rem 0.75rem; font-weight:700}
+.tabla thead th{position:sticky; top:0; background:var(--primario-darken-1); color:var(--blanco-base-2); text-align:right; padding:0.5rem 0.75rem; font-weight:700}
 .tabla thead th:first-child{text-align:left}
 .tabla td,.tabla tbody th{padding:0.375rem 0.75rem; border-bottom:1px solid var(--gris-10); text-align:right; font-variant-numeric:tabular-nums}
 .tabla tbody th{text-align:left; font-weight:400}
@@ -407,7 +423,7 @@ dialog dd{margin:0.25rem 0 0; color:var(--gris-70); font-size:0.9375rem}
     border:1px solid var(--gris-20); border-radius:var(--radius-s); background:var(--blanco-base);
     font-size:0.9375rem; font-weight:500; color:var(--primario-darken-1); cursor:pointer}
   .f-cuenta{display:grid; place-items:center; min-width:1.375rem; height:1.375rem; padding:0 0.375rem;
-    border-radius:var(--radius-pill); background:var(--primario-darken-1); color:var(--blanco-base); font-size:0.75rem}
+    border-radius:var(--radius-pill); background:var(--primario-darken-1); color:var(--blanco-base-2); font-size:0.75rem}
   .f-cuenta:empty{display:none}
   .estado{margin-left:0; min-width:0; font-size:0.8125rem}
   .filtros-hoja{display:none}
@@ -458,7 +474,7 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
 .opcion input{width:1.125rem; height:1.125rem; margin:0; accent-color:var(--primario-darken-1)}
 .dlg-pie{display:flex; justify-content:flex-end; gap:0.75rem; padding:1rem 1.5rem; border-top:1px solid var(--gris-10)}
 .btn-pri,.btn-sec{padding:0.625rem 1.25rem; border-radius:var(--radius-s); font-size:0.9375rem; cursor:pointer}
-.btn-pri{border:0; background:var(--primario-darken-1); color:var(--blanco-base); font-weight:500}
+.btn-pri{border:0; background:var(--primario-darken-1); color:var(--blanco-base-2); font-weight:500}
 .btn-pri:hover{background:var(--primario-darken-2)}
 .btn-pri:disabled{background:var(--gris-20); color:var(--gris-50); cursor:not-allowed}
 .btn-sec{border:1px solid var(--gris-20); background:var(--blanco-base)}
@@ -568,6 +584,57 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
 .cambios-caja td{vertical-align:top; padding:0.625rem 1rem 0.625rem 0; border-bottom:1px solid var(--gris-10,var(--border,#e6e6e6))}
 .cambios-caja td:nth-child(-n+2){white-space:nowrap; font-variant-numeric:tabular-nums}
 @media print{#cambios{display:none}}
+/* Modo oscuro (plantilla de paneles, 21-12-2026): el mismo de seremis_2026. Superficies de
+   la escala marina del sistema de diseño (--dark-*), tinta de la escala --secundario-*; las
+   series toman pasos más claros. Solo en pantalla: el PDF sale siempre en claro. */
+@media screen{
+  html.modo-oscuro{color-scheme:dark;
+    --blanco-base:var(--dark-base); --gris-5:var(--dark-darken-1); --gris-10:var(--dark-lighten-1); --gris-20:var(--dark-lighten-2);
+    --gris-30:var(--dark-lighten-3); --gris-40:var(--dark-lighten-4); --gris-50:var(--dark-lighten-5);
+    --gris-60:var(--secundario-darken-2); --gris-70:var(--secundario-darken-1); --gris-80:var(--blanco-white-78-2); --gris-90:var(--blanco-base-2);
+    --negro-text:var(--blanco-white-78-2); --negro-base:var(--blanco-base-2);
+    --secundario-base:var(--dark-lighten-1); --primario-lighten-5:var(--dark-lighten-2);
+    --primario-darken-1:var(--primario-lighten-1);
+    --chart-1:var(--chart-5); --chart-3:var(--primario-lighten-2); --chart-4:#e9717a; --chart-6:var(--exito-darken-1);
+    --exito-darken-3:var(--exito-darken-1); --error-darken-3:var(--error-lighten-1);
+    --chart-estado-bueno:var(--exito-darken-1); --chart-estado-critico:var(--error-lighten-1);
+    --chart-superficie:var(--dark-base); --chart-pagina:var(--dark-darken-1); --chart-grilla:var(--dark-lighten-1);
+    --chart-eje-texto:var(--secundario-darken-2); --chart-titulo:var(--blanco-white-78-2); --chart-estado-nulo:var(--dark-lighten-1);
+    --chart-relleno-suave-1:var(--dark-lighten-2); --chart-relleno-suave-2:var(--dark-lighten-1)}
+}
+.btn-ico{padding:0.625rem}
+@media print{#modo-oscuro{display:none !important}}
+/* ---------- Plantilla de paneles (21-12-2026): dentro del portal ----------
+   El portal ya pone título, Ficha y «Abrir aparte». Sin franja ni menú lateral: en una fila,
+   las páginas como pestañas (con el botón del pie del menú al final) y, a la derecha, sello y
+   botones. El tema lo manda el portal, por eso el botón de modo oscuro no va. */
+:root[data-modo="embebido"] .app{position:relative; grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr) 1.25rem; grid-template-areas:"menu cab" "contenido contenido" "pie pie"}
+:root[data-modo="embebido"] .cuerpo{display:contents}
+:root[data-modo="embebido"] :is(.filete, .cab > img, .cab-txt, .menu-cab, .menu-pie > a, .btn-largo, #modo-oscuro){display:none}
+:root[data-modo="embebido"] .app::before{content:""; position:absolute; inset:0 0 auto; height:3px; z-index:2;
+  background:linear-gradient(90deg, rgb(0,81,168) 0 50%, var(--accent-base) 50%)}
+:root[data-modo="embebido"] .menu{grid-area:menu; width:auto; flex-direction:row; align-items:stretch; padding:3px 0 0 1rem;
+  border-right:0; border-bottom:1px solid var(--gris-10); overflow:auto hidden}
+:root[data-modo="embebido"] .pag{width:auto; min-height:3.25rem; padding:0 1rem; border-left:0; font-size:0.9375rem;
+  box-shadow:inset 0 -3px 0 transparent}
+:root[data-modo="embebido"] .pag[aria-current="page"]{background:none; box-shadow:inset 0 -3px 0 var(--primario-darken-1)}
+:root[data-modo="embebido"] :is(.pag, .menu-pie) .txt{display:inline}
+:root[data-modo="embebido"] .menu-pie{margin:0 0 0 auto; padding:0 0.5rem 0 1rem; border:0; display:flex; align-items:center}
+:root[data-modo="embebido"] .cab{grid-area:cab; min-height:0; padding:3px 1.5rem 0 1rem; gap:0.75rem; background:var(--blanco-base);
+  color:var(--negro-text); border-bottom:1px solid var(--gris-10)}
+:root[data-modo="embebido"] .cab-der{gap:0.5rem}
+:root[data-modo="embebido"] .sello{color:var(--gris-60); font-size:0.8125rem}
+:root[data-modo="embebido"] .btn-borde{color:var(--primario-darken-1); border-color:var(--gris-20); padding:0.375rem 0.75rem; font-weight:500}
+:root[data-modo="embebido"] .btn-borde:hover{background:var(--secundario-base); border-color:var(--primario-darken-1)}
+:root[data-modo="embebido"] .contenido{grid-area:contenido; min-height:0}
+:root[data-modo="embebido"] .barra-pie{grid-area:pie; background:transparent; color:var(--gris-60)}
+.informe .app::before{display:none}
+@media (max-width:1100px){
+  :root[data-modo="embebido"] .app{grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) 1.25rem;
+    grid-template-areas:"cab" "menu" "contenido" "pie"}
+  :root[data-modo="embebido"] .cab-der{margin-left:auto; width:auto}
+}
 </style>
 </head>
 <body>
@@ -583,6 +650,7 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
       <div class="sello"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" data-i="update"></svg><span id="sello">—</span></div>
       <button type="button" class="btn-borde" id="exportar" aria-label="Exportar CSV" title="Exportar CSV"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" data-i="descarga"></svg><span class="btn-txt"><span class="btn-largo">Exportar </span>CSV</span></button>
       <button type="button" class="btn-borde" id="pdf" aria-label="Exportar PDF" title="Exportar PDF"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" data-i="imprimir"></svg><span class="btn-txt"><span class="btn-largo">Exportar </span>PDF</span></button>
+      <button type="button" class="btn-borde btn-ico" id="modo-oscuro" aria-pressed="false" aria-label="Modo oscuro" title="Modo oscuro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 0 0-16z"/></svg></button>
     </div>
   </header>
   <div class="filete"></div>
@@ -762,7 +830,7 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
       </section>
     </main>
   </div>
-  <div class="barra-pie"><button type="button" class="ver-cambios" aria-label="Versión v0: ver control de cambios" title="Ver control de cambios" aria-haspopup="dialog" onclick="document.getElementById('cambios').showModal()">v0</button></div>
+  <div class="barra-pie"><button type="button" class="ver-cambios" aria-label="Versión v1: ver control de cambios" title="Ver control de cambios" aria-haspopup="dialog" onclick="document.getElementById('cambios').showModal()">v1</button></div>
 </div>
 
 <!-- Control de cambios: una fila por cambio visible, la más nueva arriba (las
@@ -774,6 +842,7 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
   <div class="cambios-caja" tabindex="0" role="region" aria-labelledby="cambios-tit"><table>
     <thead><tr><th scope="col">Versión</th><th scope="col">Fecha</th><th scope="col">Cambio</th></tr></thead>
     <tbody>
+      <tr><td>v1</td><td>21-12-2026</td><td>Dentro del portal el panel se muestra compacto: sin franja y con las páginas como pestañas; abierto aparte conserva la franja y el menú. Modo oscuro según el equipo o el portal, con botón propio cuando se abre aparte.</td></tr>
       <tr><td>v0</td><td>14-12-2026</td><td>Control de cambios: se abre al presionar la versión.</td></tr>
       <tr><td>v0</td><td>03-11-2026</td><td>Enlace al Portal de Visualizaciones en el menú.</td></tr>
       <tr><td>v0</td><td>22-10-2026</td><td>Se agrega la página Gestión del stock: tiempo sin movimiento y plazo de la actividad actual. El resumen suma la tasa de resolución y cómo cambió el stock.</td></tr>
@@ -2338,6 +2407,41 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
   $('f-anio').value = ANIO_ACTUAL;
   leerHash();
   irA(estado.pag);
+})();
+</script>
+<script>
+// Plantilla de paneles (21-12-2026): tema en vivo. Botón #modo-oscuro (aparte), aviso del
+// portal (embebido) y cambios del equipo mientras nadie haya elegido.
+(function () {
+  'use strict';
+  var d = document.documentElement, emb = d.getAttribute('data-modo') === 'embebido';
+  var equipo = matchMedia('(prefers-color-scheme: dark)'), fijo = null, b = document.getElementById('modo-oscuro');
+  try { fijo = emb ? new URLSearchParams(location.search).get('tema') : { '1': 'dark', '0': 'light' }[localStorage.getItem('modo-oscuro')]; } catch (e) {}
+  if (fijo !== 'light' && fijo !== 'dark') fijo = null;
+  function aplicar() {
+    var oscuro = (fijo || (equipo.matches ? 'dark' : 'light')) === 'dark';
+    d.classList.toggle('modo-oscuro', oscuro);
+    if (!b) return;
+    b.setAttribute('aria-pressed', String(oscuro));
+    b.setAttribute('aria-label', oscuro ? 'Modo claro' : 'Modo oscuro');
+    b.title = oscuro ? 'Modo claro' : 'Modo oscuro';
+  }
+  equipo.addEventListener('change', function () { if (!fijo) aplicar(); });
+  // Sólo se acepta el aviso de la ventana que contiene al panel.
+  addEventListener('message', function (e) {
+    if (!emb || e.source !== parent || !e.data || e.data.tipo !== 'tema') return;
+    var v = e.data.valor;
+    fijo = v === 'light' || v === 'dark' ? v : null;
+    aplicar();
+  });
+  // Dos estados: el del equipo o su contrario. Volver al del equipo borra la elección.
+  if (b) b.addEventListener('click', function () {
+    var destino = d.classList.contains('modo-oscuro') ? 'light' : 'dark';
+    fijo = destino === (equipo.matches ? 'dark' : 'light') ? null : destino;
+    try { if (fijo) localStorage.setItem('modo-oscuro', fijo === 'dark' ? '1' : '0'); else localStorage.removeItem('modo-oscuro'); } catch (e) {}
+    aplicar();
+  });
+  aplicar();
 })();
 </script>
 </body>
