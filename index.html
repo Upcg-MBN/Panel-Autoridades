@@ -630,6 +630,8 @@ legend{padding:0; margin-bottom:0.25rem; font-size:0.75rem; font-weight:700; let
 :root[data-modo="embebido"] .contenido{grid-area:contenido; min-height:0}
 :root[data-modo="embebido"] .barra-pie{grid-area:pie; background:transparent; color:var(--gris-60)}
 .informe .app::before{display:none}
+/* Modo oscuro: al pasar el cursor, el azul más oscuro no se lee sobre el fondo marino. */
+html.modo-oscuro :is(.enlace, .tabla summary):hover{color:var(--blanco-base-2)}
 @media (max-width:1100px){
   :root[data-modo="embebido"] .app{grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) 1.25rem;
     grid-template-areas:"cab" "menu" "contenido" "pie"}
